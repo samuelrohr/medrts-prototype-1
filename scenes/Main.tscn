@@ -1,0 +1,83 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/Map.cs" id="1_map"]
+[ext_resource type="Script" path="res://scripts/RtsCamera.cs" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/Armies.cs" id="3_armies"]
+[ext_resource type="Script" path="res://scripts/PlayerOrders.cs" id="4_orders"]
+[ext_resource type="Script" path="res://scripts/Villagers.cs" id="5_villagers"]
+[ext_resource type="Script" path="res://scripts/FrameTimeLabel.cs" id="6_frametime"]
+[ext_resource type="Script" path="res://scripts/Benchmark.cs" id="7_benchmark"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.12, 0.14, 0.16, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.82, 0.95, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_selection"]
+bg_color = Color(1, 1, 1, 0.12)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.8)
+
+[node name="Main" type="Node3D"]
+
+[node name="Benchmark" type="Node" parent="."]
+script = ExtResource("7_benchmark")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.939693, 0.262003, -0.219846, 0, 0.642788, 0.766044, 0.34202, -0.719846, 0.604023, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 450.0
+
+[node name="Map" type="Node3D" parent="."]
+script = ExtResource("1_map")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("Map")]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
+script = ExtResource("2_camera")
+Map = NodePath("../Map")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 115, 199.186)
+projection = 1
+current = true
+size = 80.0
+near = 1.0
+far = 460.0
+
+[node name="Armies" type="Node3D" parent="." node_paths=PackedStringArray("Map")]
+script = ExtResource("3_armies")
+Map = NodePath("../Map")
+
+[node name="Villagers" type="Node3D" parent="." node_paths=PackedStringArray("Map")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130, 0, -130)
+script = ExtResource("5_villagers")
+Map = NodePath("../Map")
+
+[node name="PlayerOrders" type="CanvasLayer" parent="." node_paths=PackedStringArray("Map", "Camera", "Formations")]
+script = ExtResource("4_orders")
+Map = NodePath("../Map")
+Camera = NodePath("../CameraRig/Camera3D")
+Formations = NodePath("../Armies")
+
+[node name="SelectionBox" type="Panel" parent="PlayerOrders"]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_selection")
+
+[node name="Stats" type="CanvasLayer" parent="."]
+
+[node name="FrameTime" type="Label" parent="Stats"]
+offset_left = 16.0
+offset_top = 12.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+script = ExtResource("6_frametime")
